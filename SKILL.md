@@ -80,6 +80,10 @@ Have a different model family, or a fresh context with no access to the original
 
 Write the report with `references/report-template.md`. Rank by severity, then by blast radius. For each fix, name the measurement that will prove it worked. New mechanisms land disabled by default, with that measurement, and turn on because of a number, not an argument.
 
+### Step 9 (optional, opt-in). Performance module
+
+Only if the user asked for performance work, run `modules/inference-hill-climb/MODULE.md` after the audit. It calls @0xSero's open-source inference-optimisation skill (https://github.com/sybil-solutions/inference-optimisation-skill, linked, not copied), has a ready-to-run prompt in `modules/inference-hill-climb/PROMPT.md`, and works in two modes: BROAD (code other people run: portable software optimizations only, no hardware overfitting) and LOCAL (a personal machine: hardware-specific tuning allowed but config-gated and documented). Quality gates must not drop, and the audit is re-run on the optimized diff so speed is never bought with a hidden downgrade.
+
 ## Severity and confidence
 
 Use the rubric in `references/severity-rubric.md`. Short form:
@@ -112,4 +116,6 @@ Deliver, in this order:
 - `references/mitigations.md`: guardrails to paste into `AGENTS.md`, `CLAUDE.md`, or a CI config so these classes do not come back.
 - `scripts/scan.py`: pattern scanner over a tree. `python scripts/scan.py --help`.
 - `scripts/diff_audit.py`: change scanner between two refs. `python scripts/diff_audit.py --help`.
+- `modules/inference-hill-climb/`: optional performance module (MODULE.md, PROMPT.md, `scripts/overfit_check.py`). Opt-in, after the audit.
+- `CREDITS.md`: people and sources this skill builds on.
 - `tests/`: known-bad and known-good fixtures that prove the scanners can fail. Run `python tests/test_scanners.py`.
