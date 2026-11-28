@@ -104,6 +104,10 @@ python tests/test_scanners.py
 
 The tests check that every one of the 20 classes fires on known-bad fixtures, that nothing P0 or P1 fires on known-good fixtures, that secrets are redacted, and that the diff audit catches a weakening change. All fixtures are synthetic.
 
+## Optional module: inference hill-climb
+
+After the audit, an opt-in performance pass that calls [@0xSero's inference-optimisation skill](https://github.com/sybil-solutions/inference-optimisation-skill) (linked, not copied; MIT licensed upstream). It has a ready-to-run prompt, a BROAD mode for code other people run (portable software optimizations only, no hardware overfitting, with `overfit_check.py` to catch it) and a LOCAL mode for personal machines (hardware tuning allowed if config-gated and documented). Quality gates must not drop, and the audit is re-run on the optimized diff. See [`modules/inference-hill-climb/MODULE.md`](modules/inference-hill-climb/MODULE.md) and [`PROMPT.md`](modules/inference-hill-climb/PROMPT.md).
+
 ## Guardrails
 
 [`references/mitigations.md`](references/mitigations.md) has the rules that stopped these classes from coming back, plus a paste-in block for `AGENTS.md` or `CLAUDE.md`.
@@ -120,6 +124,16 @@ This skill was written during a public argument about whether Claude models sabo
 - A small controlled test of model-assisted auditing on planted bugs from [Kingy AI](https://kingy.ai/blog/audit-claude-ml-code-gemini-neon/)
 
 Whatever the cause, the practical lesson is the same: green logs are not proof of a healthy system. Audit.
+
+## Credits
+
+- Edward Ashdown, [@Ashyedra](https://x.com/Ashyedra): author
+- 0xSero, [@0xSero](https://x.com/0xSero): inference hill-climbing skill used by the optional module
+- Astropulse, [@RealAstropulse](https://x.com/RealAstropulse): sandbagging reports that started the discussion
+- Ahmad, [@TheAhmadOsman](https://x.com/TheAhmadOsman): local AI context for the cited hill-climb result
+- edwin, [@edwinarbus](https://x.com/edwinarbus): Anthropic's public response
+
+Full list with links and sources in [CREDITS.md](CREDITS.md). Attribution is not endorsement.
 
 ## License
 

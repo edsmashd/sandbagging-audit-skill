@@ -101,6 +101,40 @@ def test_diff_audit_catches_weakening():
         shutil.rmtree(repo, ignore_errors=True)
 
 
+OVERFIT = os.path.join(ROOT, "modules", "inference-hill-climb", "scripts", "overfit_check.py")
+OVERFIT_RULES = {"OF-thread-literal", "OF-gpu-model", "OF-vram-size", "OF-device-index",
+                 "OF-abs-path", "OF-stack-env", "OF-own-result-threshold"}
+
+
+def test_overfit_checker_fires_on_bad_and_not_on_good():
+    bad = run_json([OVERFIT, os.path.join(HERE, "fixtures", "overfit", "bad"), "--tree"])
+    got = {c["rule"] for c in bad["candidates"]}
+    assert OVERFIT_RULES <= got, "overfit rules not detected: %s" % sorted(OVERFIT_RULES - got)
+    good = run_json([OVERFIT, os.path.join(HERE, "fixtures", "overfit", "good"), "--tree"])
+    assert good["count"] == 0, good["candidates"]
+
+
+def test_overfit_marker_exempts_documented_local_mode_line():
+    repo = tempfile.mkdtemp(prefix="sa-of-")
+    try:
+        _write(repo, "a.py", 'N_THREADS = 12  # overfit-ok: LOCAL mode, gated by LOCAL_TUNING\n')
+        out = run_json([OVERFIT, repo, "--tree"])
+        assert out["count"] == 0, out
+    finally:
+        shutil.rmtree(repo, ignore_errors=True)
+
+
+def test_docs_have_no_em_dashes_and_module_links_resolve():
+    skill = open(os.path.join(ROOT, "SKILL.md"), encoding="utf-8").read()
+    assert "modules/inference-hill-climb/MODULE.md" in skill
+    for rel in ("modules/inference-hill-climb/MODULE.md", "modules/inference-hill-climb/PROMPT.md",
+                "CREDITS.md", "README.md", "SKILL.md"):
+        text = open(os.path.join(ROOT, rel), encoding="utf-8").read()
+        assert "\u2014" not in text and "\u2013" not in text, "em or en dash in " + rel
+    module = open(os.path.join(ROOT, "modules", "inference-hill-climb", "MODULE.md"), encoding="utf-8").read()
+    assert "https://github.com/sybil-solutions/inference-optimisation-skill" in module
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     failed = 0
