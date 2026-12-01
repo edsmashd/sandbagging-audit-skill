@@ -135,6 +135,43 @@ def test_docs_have_no_em_dashes_and_module_links_resolve():
     assert "https://github.com/sybil-solutions/inference-optimisation-skill" in module
 
 
+def test_gpu_and_agent_config_rules_fire_on_bad_and_not_on_good():
+    repo = tempfile.mkdtemp(prefix="sa-gpu-")
+    try:
+        _write(repo, "bad/models.yml",
+               "contextWindow: 262144\nmaxTokens: 16384\ndefaultLevel: medium\n")
+        _write(repo, "bad/serve.sh",
+               "vllm serve /model --kv-cache-dtype fp8_e4m3\n")
+        _write(repo, "bad/ops.py",
+               "def fast(platform):\n    return platform.is_device_capability_family(120)\n")
+        _write(repo, "bad/low.yml",
+               "defaultLevel: low\nmaxTokens: 512\n")
+        _write(repo, "good/models.yml",
+               "contextWindow: 262144\nmaxTokens: 65536\ndefaultLevel: high\n")
+        _write(repo, "good/serve.sh",
+               "vllm serve /model --kv-cache-dtype auto\n")
+
+        bad = run_json([SCAN, os.path.join(repo, "bad")])
+        got = {c["rule"] for c in bad["candidates"]}
+        expected = {
+            "SA06-medium-effort-cap",
+            "SA06-low-effort",
+            "SA06-kv-cache-quant",
+            "SA05-sm-capability-gate",
+            "SA10-low-max-tokens",
+            "SA10-agent-output-cap",
+        }
+        missing = expected - got
+        assert not missing, "missing GPU/agent rules: %s (got %s)" % (sorted(missing), sorted(got))
+
+        good = run_json([SCAN, os.path.join(repo, "good")])
+        good_rules = {c["rule"] for c in good["candidates"]}
+        overlap = expected & good_rules
+        assert not overlap, "false positives on known-good GPU/agent config: %s" % sorted(overlap)
+    finally:
+        shutil.rmtree(repo, ignore_errors=True)
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     failed = 0

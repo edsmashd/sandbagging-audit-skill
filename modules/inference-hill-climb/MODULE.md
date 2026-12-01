@@ -101,6 +101,16 @@ A change is only an improvement if all of these hold against the baseline, using
 - **Tool and structured-output validity** rate unchanged.
 - **Refusal, truncation, and fallback rates** unchanged. Log the model ID, stop reason, and device that actually ran.
 
+## Local GPU and serving truth probes
+
+When hill-climbing a local inference server (LOCAL mode), add these five runtime checks before accepting a ceiling claim or a config trade-off:
+
+1. **Wire-truth inspection.** Capture the actual HTTP JSON body arriving at the server (`reasoning_effort`, `max_tokens`, `temperature`, `top_p`, `cache_salt`). Agent clients and YAML profiles frequently override or omit fields silently before the server sees them.
+2. **First-principles roofline.** Before claiming a theoretical tok/s ceiling, count effective looped passes, active MoE parameters, and full-precision layers (attention and `lm_head`) against real memory bandwidth. Wrong roofline math hides real bottlenecks.
+3. **Sub-second GPU telemetry (`<= 200 ms`) plus throttle flags.** Do not assume low wattage means power or thermal throttling. Inspect SM boost clocks, P-state, and NVML throttle reasons to separate throttling from memory-bandwidth or PCIe collective stalls.
+4. **Non-aligned prefix-cache residue probe.** Test prefix-cache hits on prompt lengths that are not multiples of the KV page or block size. Boundary bugs can pass aligned smoke tests while silently missing almost every real request.
+5. **Compaction-budget check when shrinking context.** Never claim that lowering `max_model_len` for concurrency is free without checking the client's auto-compaction trigger against real session token growth. Extra compactions can erase raw decode speed gains.
+
 ## Re-run the audit afterwards
 
 Run these on the optimized branch and treat every new hit as a regression to explain or revert:
