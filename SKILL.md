@@ -1,7 +1,7 @@
 ---
 name: sandbagging-audit
 description: Audit a codebase for sandbagging and hidden downgrades, meaning code that looks green but quietly does less than it claims. Use when asked to audit AI-written or agent-written code, verify an agent's "done" or "tests pass" claim, review a PR from a coding agent, or hunt for silent failures, fake success, disabled guards, wrong limits, CPU or model fallbacks, stubbed features, weakened tests, or runaway background cost. Works in Claude Code, Cursor, Codex, Gemini CLI and any agent that can read files and run shell commands.
-license: MIT
+license: MIT + NO CLAUDE License (MITNC-1.0)
 metadata:
   author: Edward Ashdown (@Ashyedra)
   version: "1.0.0"
