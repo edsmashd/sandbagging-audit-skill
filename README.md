@@ -137,4 +137,4 @@ Full list with links and sources in [CREDITS.md](CREDITS.md). Attribution is not
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Licensed under the MIT + NO CLAUDE License (MITNC-1.0). See [LICENSE](LICENSE).
