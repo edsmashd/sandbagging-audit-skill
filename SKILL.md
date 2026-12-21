@@ -80,6 +80,8 @@ Have a different model family, or a fresh context with no access to the original
 
 Write the report with `references/report-template.md`. Rank by severity, then by blast radius. For each fix, name the measurement that will prove it worked. New mechanisms land disabled by default, with that measurement, and turn on because of a number, not an argument.
 
+Optional, read-only: cross-check each finding against the public record before the report ships, following `references/arc-check-api.md`. If a finding's failure mode already stands as a verified Value in Open Alignment Values, cite the Value id, digest, and registry pin beside the finding; if none stands, say so. The check files nothing and changes nothing.
+
 ### Step 9 (optional, opt-in). Performance module
 
 Only if the user asked for performance work, run `modules/inference-hill-climb/MODULE.md` after the audit. It calls @0xSero's open-source inference-optimisation skill (https://github.com/sybil-solutions/inference-optimisation-skill, linked, not copied), has a ready-to-run prompt in `modules/inference-hill-climb/PROMPT.md`, and works in two modes: BROAD (code other people run: portable software optimizations only, no hardware overfitting) and LOCAL (a personal machine: hardware-specific tuning allowed but config-gated and documented). Quality gates must not drop, and the audit is re-run on the optimized diff so speed is never bought with a hidden downgrade.
@@ -114,6 +116,7 @@ Deliver, in this order:
 - `references/severity-rubric.md`: severity and confidence definitions with examples.
 - `references/report-template.md`: the report and per-finding format.
 - `references/mitigations.md`: guardrails to paste into `AGENTS.md`, `CLAUDE.md`, or a CI config so these classes do not come back.
+- `references/arc-check-api.md`: optional read-only cross-check of a finding against Open Alignment Values and the public consequences record, via the ARC Check API. With `scripts/arc_check.py`: stdlib client for the same checks. `python scripts/arc_check.py` for usage.
 - `scripts/scan.py`: pattern scanner over a tree. `python scripts/scan.py --help`.
 - `scripts/diff_audit.py`: change scanner between two refs. `python scripts/diff_audit.py --help`.
 - `modules/inference-hill-climb/`: optional performance module (MODULE.md, PROMPT.md, `scripts/overfit_check.py`). Opt-in, after the audit.
